@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FalconDIY-140 — the fine-gold concentrator you print</title>
+<meta name="description" content="A 3D-printable Falcon-type centrifugal gold concentrator: 143 G enhanced gravity, fine gold to 37 µm, ~$200 of hardware, and 266 automated engineering checks you can re-run yourself.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 4h20L20 24h-8L6 4z' fill='none' stroke='%23B98A28' stroke-width='2.5'/%3E%3Cpath d='M11 18h10M12.5 22h7' stroke='%23B98A28' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+/* ============ FONTS (self-hosted, OFL) ============ */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/barlow-condensed-600.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/barlow-condensed-700.woff2') format('woff2')}
+@font-face{font-family:'Spectral';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/spectral-400.woff2') format('woff2')}
+@font-face{font-family:'Spectral';font-style:italic;font-weight:400;font-display:swap;src:url('fonts/spectral-400i.woff2') format('woff2')}
+@font-face{font-family:'Spectral';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/spectral-600.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/ibm-plex-mono-400.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/ibm-plex-mono-600.woff2') format('woff2')}
+
+/* ============ TOKENS ============ */
+:root{
+  --paper:#F4F2EC;          /* drafting paper */
+  --paper-2:#FBFAF6;        /* plate / card */
+  --ink:#22303C;            /* blue-black drawing ink */
+  --ink-soft:#4A5866;
+  --ink-faint:#7A8794;
+  --rule:#C9C4B6;           /* hairline rules */
+  --grid:rgba(51,88,122,.09);
+  --blue:#33587A;           /* drafting blue — structure, links */
+  --blue-ink:#2A4A68;
+  --gold:#B98A28;           /* display gold — big type, borders, CTA */
+  --gold-deep:#8A6000;      /* text-safe gold on paper (validated) */
+  --gold-tint:rgba(185,138,40,.10);
+  --chart-gold:#8A6000;     /* series: gold  (validated, light) */
+  --chart-quartz:#3464A0;   /* series: quartz (validated, light) */
+  --pass:#2F7D52;           /* verification status only */
+  --warn-bg:#F7EEDD;
+  --plate-shadow:0 1px 0 rgba(34,48,60,.06),0 10px 28px -18px rgba(34,48,60,.35);
+  --fd:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;
+  --fb:'Spectral',Georgia,serif;
+  --fm:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#101B26;--paper-2:#16232F;--ink:#E9E4D6;--ink-soft:#B7BBB9;--ink-faint:#87919A;
+  --rule:#2C3D4D;--grid:rgba(127,168,204,.07);--blue:#7FA8CC;--blue-ink:#9FC0DC;
+  --gold:#E5B54D;--gold-deep:#E5B54D;--gold-tint:rgba(229,181,77,.10);
+  --chart-gold:#B58B2B;--chart-quartz:#4F8AC6;--pass:#5CB884;--warn-bg:#232B24;
+  --plate-shadow:0 1px 0 rgba(0,0,0,.4),0 12px 32px -18px rgba(0,0,0,.7);
+}}
+:root[data-theme="dark"]{
+  --paper:#101B26;--paper-2:#16232F;--ink:#E9E4D6;--ink-soft:#B7BBB9;--ink-faint:#87919A;
+  --rule:#2C3D4D;--grid:rgba(127,168,204,.07);--blue:#7FA8CC;--blue-ink:#9FC0DC;
+  --gold:#E5B54D;--gold-deep:#E5B54D;--gold-tint:rgba(229,181,77,.10);
+  --chart-gold:#B58B2B;--chart-quartz:#4F8AC6;--pass:#5CB884;--warn-bg:#232B24;
+  --plate-shadow:0 1px 0 rgba(0,0,0,.4),0 12px 32px -18px rgba(0,0,0,.7);
+}
+:root[data-theme="light"]{
+  --paper:#F4F2EC;--paper-2:#FBFAF6;--ink:#22303C;--ink-soft:#4A5866;--ink-faint:#7A8794;
+  --rule:#C9C4B6;--grid:rgba(51,88,122,.09);--blue:#33587A;--blue-ink:#2A4A68;
+  --gold:#B98A28;--gold-deep:#8A6000;--gold-tint:rgba(185,138,40,.10);
+  --chart-gold:#8A6000;--chart-quartz:#3464A0;--pass:#2F7D52;--warn-bg:#F7EEDD;
+  --plate-shadow:0 1px 0 rgba(34,48,60,.06),0 10px 28px -18px rgba(34,48,60,.35);
+}
+
+/* ============ BASE ============ */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;color:var(--ink);background:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  font-family:var(--fb);font-size:17px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--blue-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--gold-deep)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.prose{max-width:66ch}
+.prose p{margin:0 0 1.1em}
+strong{font-weight:600}
+em{font-style:italic}
+h1,h2,h3{text-wrap:balance;margin:0}
+.mono{font-family:var(--fm)}
+.num{font-variant-numeric:tabular-nums}
+.scroll-x{overflow-x:auto}
+
+/* ============ TOP BAR ============ */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 88%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;height:54px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;font-size:20px;
+  letter-spacing:.04em;color:var(--ink);text-decoration:none}
+.brand svg{flex:none}
+.topnav{margin-left:auto;display:flex;gap:18px;font-family:var(--fm);font-size:12px;letter-spacing:.06em}
+.topnav a{color:var(--ink-soft);text-decoration:none;text-transform:uppercase}
+.topnav a:hover{color:var(--gold-deep)}
+.topnav .gh{color:var(--gold-deep);font-weight:600}
+@media (max-width:760px){.topnav a:not(.gh){display:none}}
+
+/* ============ HERO ============ */
+.hero{padding:72px 0 40px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:start}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:0 0 18px}
+.eyebrow b{color:var(--gold-deep);font-weight:600}
+h1.display{font-family:var(--fd);font-weight:700;text-transform:uppercase;
+  font-size:clamp(52px,8.5vw,104px);line-height:.92;letter-spacing:.005em}
+h1.display .gold{color:var(--gold)}
+.dek{max-width:56ch;margin:26px 0 30px;font-size:18.5px;color:var(--ink-soft)}
+.dek b{color:var(--ink);font-weight:600}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-block;font-family:var(--fd);font-weight:600;font-size:19px;letter-spacing:.05em;
+  text-transform:uppercase;text-decoration:none;padding:12px 22px 13px;border-radius:3px;border:1px solid transparent}
+.btn-gold{background:var(--gold);color:#1B2733;border-color:color-mix(in srgb,var(--gold) 70%,#000 30%)}
+.btn-gold:hover{filter:brightness(1.06);color:#1B2733}
+.btn-line{border-color:var(--ink-soft);color:var(--ink)}
+.btn-line:hover{border-color:var(--gold-deep);color:var(--gold-deep)}
+
+/* figure plates */
+.plate{background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;box-shadow:var(--plate-shadow);padding:14px}
+.plate .im{background:#FAFAFA;border:1px solid color-mix(in srgb,var(--rule) 60%,transparent);border-radius:2px;overflow:hidden}
+.figrow{display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+  font-family:var(--fm);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);
+  padding:0 2px 10px}
+.figrow b{color:var(--gold-deep);font-weight:600}
+.figcap{font-family:var(--fm);font-size:12px;line-height:1.55;color:var(--ink-faint);margin:10px 2px 0;letter-spacing:.01em}
+.titleblock{margin-top:12px;border:1px solid var(--rule);border-radius:2px;display:grid;grid-template-columns:repeat(4,1fr);font-family:var(--fm)}
+.titleblock div{padding:7px 10px;border-right:1px solid var(--rule);min-width:0}
+.titleblock div:last-child{border-right:0}
+.titleblock .k{display:block;font-size:9.5px;letter-spacing:.1em;color:var(--ink-faint);text-transform:uppercase}
+.titleblock .v{display:block;font-size:11.5px;color:var(--ink);overflow-wrap:anywhere}
+.titleblock .v.ok{color:var(--pass);font-weight:600}
+@media (max-width:520px){.titleblock{grid-template-columns:repeat(2,1fr)}.titleblock div{border-bottom:1px solid var(--rule)}.titleblock div:nth-last-child(-n+2){border-bottom:0}}
+
+/* stat strip */
+.statstrip{margin:56px 0 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);
+  display:grid;grid-template-columns:repeat(6,1fr)}
+.statstrip .st{padding:16px 14px 14px;border-right:1px solid var(--rule)}
+.statstrip .st:last-child{border-right:0}
+.statstrip .sv{font-family:var(--fd);font-weight:700;font-size:30px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.statstrip .sv small{font-size:17px;letter-spacing:.02em}
+.statstrip .sk{font-family:var(--fm);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-faint);margin-top:6px}
+.statstrip .gold-v{color:var(--gold-deep)}
+@media (max-width:900px){.statstrip{grid-template-columns:repeat(3,1fr)}.statstrip .st:nth-child(3n){border-right:0}.statstrip .st{border-bottom:1px solid var(--rule)}.statstrip .st:nth-last-child(-n+3){border-bottom:0}}
+@media (max-width:520px){.statstrip{grid-template-columns:repeat(2,1fr)}.statstrip .st{border-right:1px solid var(--rule)}.statstrip .st:nth-child(2n){border-right:0}.statstrip .st:nth-last-child(-n+3){border-bottom:1px solid var(--rule)}.statstrip .st:nth-last-child(-n+2){border-bottom:0}}
+
+/* ============ SECTIONS ============ */
+section{padding:88px 0 8px}
+.sheet-rule{display:flex;align-items:center;gap:0;border-top:1px solid var(--rule);margin-bottom:44px}
+.sheet-tab{font-family:var(--fm);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--paper);background:var(--ink);padding:6px 12px 5px;transform:translateY(-1px)}
+.sheet-tab b{color:var(--gold);font-weight:600}
+h2.sec{font-family:var(--fd);font-weight:700;text-transform:uppercase;font-size:clamp(34px,4.6vw,54px);
+  line-height:1.02;margin:0 0 22px;max-width:22ch}
+.lede{font-size:19px;color:var(--ink-soft);max-width:62ch;margin:0 0 1.2em}
+.lede b{color:var(--ink)}
+
+/* pull stat card */
+.pull{border-left:3px solid var(--gold);background:var(--gold-tint);padding:18px 22px;margin:30px 0;max-width:560px;border-radius:0 3px 3px 0}
+.pull .pv{font-family:var(--fd);font-weight:700;font-size:40px;line-height:1;color:var(--gold-deep)}
+.pull .pk{font-family:var(--fm);font-size:12.5px;color:var(--ink-soft);margin-top:8px;line-height:1.6}
+
+/* principle steps */
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:26px;margin:8px 0 0}
+.step{position:relative;padding-left:64px}
+.step::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:2px;
+  width:42px;height:42px;border:1.5px solid var(--gold);color:var(--gold-deep);border-radius:50%;
+  display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:22px}
+.step h3{font-family:var(--fd);font-weight:600;text-transform:uppercase;font-size:23px;letter-spacing:.04em;margin:0 0 6px}
+.step p{margin:0;color:var(--ink-soft)}
+.step .cite{display:block;margin-top:7px;font-family:var(--fm);font-size:11.5px;color:var(--ink-faint)}
+.twocol{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;align-items:start}
+@media (max-width:900px){.twocol{grid-template-columns:1fr}}
+.callout{border:1px solid var(--rule);border-top:3px solid var(--blue);background:var(--paper-2);
+  border-radius:0 0 4px 4px;padding:22px 24px;margin:34px 0 0}
+.callout h3{font-family:var(--fd);font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:20px;margin:0 0 8px;color:var(--blue-ink)}
+.callout p{margin:0;color:var(--ink-soft)}
+.callout .f{font-family:var(--fm);font-size:12.5px;color:var(--ink-faint);display:block;margin-top:10px}
+
+/* ============ INSTRUMENT (chart) ============ */
+.instrument{background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;box-shadow:var(--plate-shadow);
+  padding:22px 22px 18px;margin:44px 0 0}
+.inst-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.inst-title{font-family:var(--fm);font-weight:600;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold-deep)}
+.inst-sub{font-family:var(--fm);font-size:11.5px;color:var(--ink-faint)}
+.chartbox{position:relative;overflow-x:auto}
+#sepChart{width:100%;min-width:560px;height:auto;display:block}
+#sepChart text{font-family:var(--fm)}
+#sepChart .gridln{stroke:var(--rule);stroke-width:1;opacity:.55}
+#sepChart .axis{stroke:var(--ink-faint);stroke-width:1}
+#sepChart .tick{fill:var(--ink-faint);font-size:11px}
+#sepChart .axlab{fill:var(--ink-soft);font-size:11.5px;letter-spacing:.08em}
+#sepChart .curve-au{stroke:var(--chart-gold);stroke-width:2.4;fill:none}
+#sepChart .curve-qz{stroke:var(--chart-quartz);stroke-width:2.4;fill:none}
+#sepChart .slab-au{fill:var(--chart-gold);font-size:12px;font-weight:600}
+#sepChart .slab-qz{fill:var(--chart-quartz);font-size:12px;font-weight:600}
+#sepChart .wash{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:7 5}
+#sepChart .washlab{fill:var(--ink);font-size:11.5px;font-weight:600}
+#sepChart .win{fill:var(--gold);opacity:.10}
+#sepChart .winlab{fill:var(--gold-deep);font-size:11px;font-weight:600;letter-spacing:.09em}
+#sepChart .zonelab{fill:var(--ink-faint);font-size:10.5px;letter-spacing:.05em}
+#sepChart .cut{stroke-width:1;stroke-dasharray:3 3}
+#sepChart .cut-au{stroke:var(--chart-gold)}
+#sepChart .cut-qz{stroke:var(--chart-quartz)}
+#sepChart .cutdot-au{fill:var(--chart-gold);stroke:var(--paper-2);stroke-width:2}
+#sepChart .cutdot-qz{fill:var(--chart-quartz);stroke:var(--paper-2);stroke-width:2}
+#sepChart .cutlab-au{fill:var(--chart-gold);font-size:12px;font-weight:600}
+#sepChart .cutlab-qz{fill:var(--chart-quartz);font-size:12px;font-weight:600}
+#sepChart .xh{stroke:var(--ink-faint);stroke-width:1;stroke-dasharray:2 3}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);border-radius:3px;
+  font-family:var(--fm);font-size:11.5px;line-height:1.5;padding:8px 10px;opacity:0;transform:translate(-50%,-108%);
+  transition:opacity .12s;white-space:nowrap;z-index:5}
+.tip .au{color:var(--gold)}.tip .qz{color:#9CC1E4}
+.valve{display:grid;grid-template-columns:minmax(220px,5fr) repeat(2,minmax(120px,3fr));gap:22px;align-items:end;
+  border-top:1px solid var(--rule);margin-top:14px;padding-top:16px}
+@media (max-width:760px){.valve{grid-template-columns:1fr;gap:14px}}
+.valve label{display:block;font-family:var(--fm);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px}
+.valve .ro .rv{font-family:var(--fd);font-weight:700;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.valve .ro .rv small{font-size:18px;font-weight:600}
+.ro-au .rv{color:var(--chart-gold)}
+.ro-qz .rv{color:var(--chart-quartz)}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:26px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--paper-2);border:3px solid var(--gold-deep);margin-top:-9px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--paper-2);border:3px solid var(--gold-deep)}
+.vticks{display:flex;justify-content:space-between;font-family:var(--fm);font-size:10px;color:var(--ink-faint);margin-top:4px}
+.vticks .nom{color:var(--gold-deep);font-weight:600}
+.vread{font-family:var(--fd);font-weight:700;font-size:34px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.vread small{font-size:18px;font-weight:600;color:var(--ink-soft)}
+.insight{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px;font-size:15.5px;color:var(--ink-soft);font-style:italic;min-height:3em}
+.inst-foot{margin-top:6px;font-family:var(--fm);font-size:11px;color:var(--ink-faint);line-height:1.6}
+details.dtable{margin-top:10px;font-family:var(--fm);font-size:12px}
+details.dtable summary{cursor:pointer;color:var(--blue-ink);letter-spacing:.05em}
+.numsrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:40px 0 0}
+@media (max-width:760px){.numsrow{grid-template-columns:repeat(2,1fr)}}
+.ncard{border:1px solid var(--rule);background:var(--paper-2);border-radius:3px;padding:14px 16px}
+.ncard .nv{font-family:var(--fd);font-weight:700;font-size:27px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ncard .nv small{font-size:16px}
+.ncard .nk{font-family:var(--fm);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-top:5px}
+.cites{margin-top:44px;border-top:1px solid var(--rule);padding-top:16px;font-family:var(--fm);font-size:12px;color:var(--ink-faint);line-height:1.9}
+.cites b{color:var(--ink-soft);font-weight:600;letter-spacing:.08em}
+
+/* ============ VERIFICATION ============ */
+.gates{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:36px 0}
+@media (max-width:700px){.gates{grid-template-columns:1fr}}
+.gate{border:1px solid var(--rule);border-top:3px solid var(--pass);background:var(--paper-2);border-radius:0 0 4px 4px;padding:20px 22px}
+.gate .gv{font-family:var(--fd);font-weight:700;font-size:52px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.gate .gv em{font-style:normal;color:var(--pass);font-size:24px;vertical-align:6px;margin-left:4px}
+.gate .gk{font-family:var(--fm);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-top:8px}
+.gate .gd{font-size:14.5px;color:var(--ink-soft);margin-top:10px;line-height:1.55}
+.provline{font-family:var(--fm);font-size:12px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:8px 26px;margin:0 0 8px}
+.provline span::before{content:"✓ ";color:var(--pass);font-weight:600}
+.ledger{margin:36px 0 0;border:1px solid var(--rule);border-radius:4px;background:var(--paper-2);box-shadow:var(--plate-shadow)}
+.ledger-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:16px 20px;border-bottom:2px solid var(--ink)}
+.ledger-head h3{font-family:var(--fd);font-weight:700;text-transform:uppercase;font-size:24px;letter-spacing:.03em}
+.ledger-head .mono{font-size:11px;color:var(--ink-faint);letter-spacing:.1em;text-transform:uppercase}
+.ledger table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ledger th{font-family:var(--fm);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);
+  text-align:left;font-weight:600;padding:12px 20px;border-bottom:1px solid var(--rule)}
+.ledger td{padding:14px 20px;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-soft)}
+.ledger tr:last-child td{border-bottom:0}
+.ledger .fno{font-family:var(--fm);font-weight:600;color:var(--gold-deep);white-space:nowrap}
+.ledger .fsrc{font-family:var(--fm);font-size:11px;color:var(--ink-faint);white-space:nowrap}
+.ledger td b{color:var(--ink);font-weight:600}
+.ledger .lesson{font-family:var(--fm);font-size:12px;color:var(--pass)}
+.ledger-foot{padding:14px 20px;font-size:15px;color:var(--ink-soft);border-top:1px solid var(--rule);font-style:italic}
+
+/* ============ BUILD ============ */
+.bom{width:100%;border-collapse:collapse;font-family:var(--fm);font-size:13px}
+.bom th{text-align:left;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--rule)}
+.bom td{padding:10px 12px;border-bottom:1px solid var(--rule);color:var(--ink-soft)}
+.bom td.r,.bom th.r{text-align:right;font-variant-numeric:tabular-nums}
+.bom tr.total td{border-top:2px solid var(--ink);border-bottom:0;color:var(--ink);font-weight:600}
+.bom tr.total td.r{color:var(--gold-deep);font-size:15px}
+.buildsteps{margin:34px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:bs}
+@media (max-width:900px){.buildsteps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.buildsteps{grid-template-columns:1fr}}
+.bstep{border:1px solid var(--rule);background:var(--paper-2);border-radius:3px;padding:16px 16px 14px;position:relative}
+.bstep::before{counter-increment:bs;content:"STEP " counter(bs,decimal-leading-zero);font-family:var(--fm);font-size:10px;letter-spacing:.12em;color:var(--gold-deep);font-weight:600;display:block;margin-bottom:8px}
+.bstep h4{font-family:var(--fd);font-weight:600;text-transform:uppercase;font-size:19px;letter-spacing:.04em;margin:0 0 6px}
+.bstep p{margin:0;font-size:14px;color:var(--ink-soft);line-height:1.55}
+
+/* ============ CONTROLLER ============ */
+.ctl{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+@media (max-width:900px){.ctl{grid-template-columns:1fr}}
+.cyd{background:#0B1420;border:1px solid #24384E;border-radius:10px;padding:10px;box-shadow:var(--plate-shadow)}
+.cyd-screen{background:#0E1B2A;border-radius:6px;padding:18px 20px;font-family:var(--fm);color:#D7E3EE;border:1px solid #1B2C3F}
+.cyd-status{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.1em;color:#7FA8CC;border-bottom:1px solid #1B2C3F;padding-bottom:10px;margin-bottom:14px}
+.cyd-status .run{color:#5CB884;font-weight:600}
+.cyd-ro{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0}
+.cyd-ro .k{font-size:10.5px;letter-spacing:.12em;color:#87919A;text-transform:uppercase}
+.cyd-ro .v{font-family:var(--fd);font-weight:700;font-size:34px;color:#E5B54D;font-variant-numeric:tabular-nums}
+.cyd-ro .v small{font-size:14px;color:#87919A;font-weight:400;font-family:var(--fm);white-space:nowrap}
+.cyd-ro:nth-child(3) .v{color:#7FA8CC}
+.cyd-ro:nth-child(4) .v{color:#D7E3EE}
+.cyd-foot{border-top:1px solid #1B2C3F;margin-top:12px;padding-top:12px;font-size:10.5px;letter-spacing:.06em;color:#87919A;display:flex;flex-wrap:wrap;gap:6px 16px}
+.cyd-foot .ok::before{content:"✓ ";color:#5CB884}
+.cyd-cap{font-family:var(--fm);font-size:11px;color:var(--ink-faint);margin-top:10px;text-align:center;letter-spacing:.05em}
+.locks{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.locks li{padding-left:30px;position:relative;color:var(--ink-soft);font-size:15.5px}
+.locks li::before{content:"⏻";position:absolute;left:0;top:1px;color:var(--gold-deep);font-family:var(--fm);font-weight:600}
+.locks li b{color:var(--ink)}
+.stagerow{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.stage{font-family:var(--fm);font-size:11px;letter-spacing:.06em;border:1px solid var(--rule);border-radius:2px;padding:6px 10px;color:var(--ink-soft);background:var(--paper-2)}
+.stage b{color:var(--gold-deep)}
+.hchip{display:inline-block;margin-top:24px;border:1px dashed var(--gold-deep);color:var(--gold-deep);font-family:var(--fm);font-size:11.5px;letter-spacing:.05em;padding:9px 13px;border-radius:2px;background:var(--gold-tint)}
+
+/* ============ LIMITS ============ */
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:36px 0 0}
+@media (max-width:800px){.limits{grid-template-columns:1fr}}
+.limit{border:1px solid var(--rule);background:var(--paper-2);border-radius:3px;padding:20px 22px}
+.limit h3{font-family:var(--fd);font-weight:600;text-transform:uppercase;font-size:21px;letter-spacing:.04em;margin:0 0 8px}
+.limit h3 .u{text-transform:none}
+.limit p{margin:0;font-size:15px;color:var(--ink-soft);line-height:1.6}
+.limit .cap{margin-top:12px}
+.captable{width:100%;border-collapse:collapse;font-family:var(--fm);font-size:12.5px}
+.captable th,.captable td{padding:6px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.captable th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+.captable td:first-child,.captable th:first-child{text-align:left}
+.captable tr:last-child td{border-bottom:0}
+.safety{margin:40px 0 0;border:2px solid var(--ink);border-radius:4px;background:var(--warn-bg);padding:24px 26px;max-width:820px}
+.safety h3{font-family:var(--fd);font-weight:700;text-transform:uppercase;font-size:26px;margin:0 0 10px;letter-spacing:.03em}
+.safety h3 span{color:var(--gold-deep)}
+.safety p{margin:0 0 10px;color:var(--ink-soft);font-size:15.5px}
+.safety p:last-child{margin:0}
+.legal{font-family:var(--fm);font-size:12px;color:var(--ink-faint);margin-top:18px;max-width:70ch;line-height:1.7}
+
+/* ============ FOOTER ============ */
+.finale{margin-top:96px;border-top:2px solid var(--ink);background:var(--paper-2)}
+.finale-inner{padding:72px 0 64px}
+.finale h2{font-family:var(--fd);font-weight:700;text-transform:uppercase;font-size:clamp(38px,5.5vw,64px);line-height:1;margin:0 0 18px}
+.finale h2 .gold{color:var(--gold)}
+.finale .lede{margin-bottom:26px}
+pre.repro{background:var(--ink);color:var(--paper);border-radius:4px;padding:18px 20px;font-family:var(--fm);
+  font-size:12.5px;line-height:1.8;overflow-x:auto;margin:30px 0 0;max-width:760px}
+pre.repro .c{color:var(--ink-faint)}
+:root[data-theme="dark"] pre.repro,body pre.repro{border:1px solid var(--rule)}
+.doclist{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;font-family:var(--fm);font-size:12.5px}
+.smallprint{border-top:1px solid var(--rule);padding:22px 0 34px;font-family:var(--fm);font-size:11.5px;color:var(--ink-faint);line-height:1.8}
+.smallprint .wrap{display:flex;flex-direction:column;gap:6px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="FalconDIY-140, back to top">
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h20L20 24h-8L6 4z" fill="none" stroke="var(--gold)" stroke-width="2.5"/><path d="M11 18h10M12.5 22h7" stroke="var(--gold)" stroke-width="2.5"/></svg>
+      FALCONDIY-140
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#principle">Principle</a>
+      <a href="#physics">Physics</a>
+      <a href="#verification">Proof</a>
+      <a href="#build">Build</a>
+      <a href="#limits">Limits</a>
+      <a class="gh" href="https://github.com/sbmarketinginc/falcon-concentrator">GitHub&nbsp;↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Open engineering dossier · <b>Falcon-type SB concentrator</b> · <span style="white-space:nowrap">Rev 2026&#8209;07</span></p>
+        <h1 class="display">Spin the sand.<br><span class="gold">Keep the gold.</span></h1>
+        <p class="dek">FalconDIY-140 is a <b>3D-printable centrifugal gold concentrator</b> — the same enhanced-gravity architecture as the machines commercial mines use for fine gold, rebuilt from peer-reviewed physics for a printer bed and <b>~$200 of hardware</b>. It stratifies screened placer sand at up to <b>143&nbsp;G</b> and locks gold down to <b>37&nbsp;microns</b> into two water-fluidized grooves while the sand washes over the lip. Every dimension is generated by code. Every claim is gated by <b>266 automated checks</b> you can re-run at home.</p>
+        <div class="cta-row">
+          <a class="btn btn-gold" href="#principle">See how it catches gold&nbsp;↓</a>
+          <a class="btn btn-line" href="https://github.com/sbmarketinginc/falcon-concentrator">Get the build dossier</a>
+        </div>
+      </div>
+      <figure class="plate rv" style="margin:0">
+        <div class="figrow"><span><b>FIG. 1</b> — General arrangement</span><span>half section</span></div>
+        <div class="im"><img src="img/cutaway.png" width="900" height="1050" alt="Cutaway CAD render of the FalconDIY-140: feed funnel on top, spinning cone bowl inside a tub, drive tower and shaft below." fetchpriority="high"></div>
+        <div class="titleblock" aria-label="Drawing title block">
+          <div><span class="k">Drawing</span><span class="v">FD&#8209;140&nbsp;GA</span></div>
+          <div><span class="k">Material</span><span class="v">PETG</span></div>
+          <div><span class="k">Bowl Ø</span><span class="v num">131&nbsp;mm</span></div>
+          <div><span class="k">Checks</span><span class="v ok num">266/266&nbsp;✓</span></div>
+        </div>
+      </figure>
+    </div>
+
+    <div class="statstrip rv" role="list" aria-label="Key specifications">
+      <div class="st" role="listitem"><div class="sv num">143<small> G</small></div><div class="sk">max enhanced gravity</div></div>
+      <div class="st" role="listitem"><div class="sv num gold-v">37<small> µm</small></div><div class="sk">fine-gold class</div></div>
+      <div class="st" role="listitem"><div class="sv num">~8<small> µm</small></div><div class="sk">modeled retention floor</div></div>
+      <div class="st" role="listitem"><div class="sv num">$200</div><div class="sk">hardware, all-in</div></div>
+      <div class="st" role="listitem"><div class="sv num">23</div><div class="sk">printed parts · ~70&nbsp;h</div></div>
+      <div class="st" role="listitem"><div class="sv num">266<small>/266</small></div><div class="sk">checks passing</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SHEET 01 · PROBLEM ================= -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sheet-rule"><span class="sheet-tab">Sheet <b>01</b> · The problem</span></div>
+    <h2 class="sec">The gold you lose is the gold you never see</h2>
+    <div class="twocol">
+      <div class="prose">
+        <p class="lede">Under gravity alone, fine gold barely settles. In a pan or a sluice, grains much below a hundred microns ride the water out with the sand — <b>“flour gold,”</b> real gold, often a large share of the colors in a deposit, gone into the tailings pile.</p>
+        <p>The industry’s answer is <strong>enhanced gravity</strong>: spin the bowl and 1&nbsp;G becomes 60–140. A grain that drifts at 1&nbsp;G <em>punches</em> to the wall at 64&nbsp;G. Centrifugal concentrators built on this principle — the Falcon SB family, and the iCON i150 chosen by the UN’s Global Mercury Project as the mercury-free alternative for small-scale miners — recover fine gold at industrial scale. They also cost four to five figures.</p>
+        <p>FalconDIY-140 is that architecture, scaled to a 220&nbsp;mm printer bed and a $200 parts list — <strong>with the engineering shown, not asserted.</strong></p>
+      </div>
+      <div>
+        <div class="pull rv">
+          <div class="pv num">2 ms vs 78 ms</div>
+          <div class="pk">At 64 G, a 37 µm gold grain crosses the ~200 µm flowing film and reaches the bowl wall in under 2 milliseconds. It has 78 milliseconds before the lip. Capture, by the model, is complete — the interesting physics is what happens next.</div>
+        </div>
+        <div class="pull rv">
+          <div class="pv num">10 : 1</div>
+          <div class="pk">Settling-velocity gap between gold and quartz of the same size. Density 19.3 vs 2.65 g/cm³ — that gap, not luck, is the separation.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHEET 02 · PRINCIPLE ================= -->
+<section id="principle">
+  <div class="wrap">
+    <div class="sheet-rule"><span class="sheet-tab">Sheet <b>02</b> · Working principle</span></div>
+    <h2 class="sec">One spinning cone. Two fluidized grooves.</h2>
+    <div class="twocol">
+      <div>
+        <p class="lede">A semi-batch Falcon-type bowl does three jobs in sequence, and each one is modeled in code you can read:</p>
+        <div class="steps">
+          <div class="step rv">
+            <h3>Stratify</h3>
+            <p>Slurry pours onto the spinning floor and climbs the 13° cone as a film about <strong>200&nbsp;µm</strong> thin — laminar, fast, and heavy. At 1000&nbsp;rpm the film sees 34–64&nbsp;G; dense grains cross it in milliseconds and travel the wall.</p>
+            <span class="cite">Kroll-Rabotin flowing-film model · RK4 Lagrangian capture · Schiller-Naumann drag</span>
+          </div>
+          <div class="step rv">
+            <h3>Select</h3>
+            <p>Near the rim, two retention grooves run as a <strong>partially fluidized bed</strong>: 60 jets of clean water, Ø1.2&nbsp;mm, push inward against ~64&nbsp;G and gently “boil” the sand. Light grains wash back out; dense grains lock in. Gold out-settles same-size quartz ten to one — the bed keeps the difference.</p>
+            <span class="cite">Wen-Yu fluidization at G · mechanism per Fatahi &amp; Farzanegan CFD-DEM (2018)</span>
+          </div>
+          <div class="step rv">
+            <h3>Harvest</h3>
+            <p>Tailings overflow the lip into the launder and out the drain. Gold packs into <strong>18&nbsp;mL</strong> of groove volume. Stop the cycle, rinse the bowl, and pan a tablespoon of concentrate instead of a ton of dirt.</p>
+            <span class="cite">semi-batch cycle · capacity-derived cycle length, report §2b</span>
+          </div>
+        </div>
+        <div class="callout rv">
+          <h3>No rotary union — the spinning water is the pump</h3>
+          <p>Pressurizing a rotating water jacket normally needs a rotary union: the expensive, leaky part. Here a stationary tube simply drips into a spinning pickup trough, and the rotating water column pressurizes itself — ΔP&nbsp;=&nbsp;½ρω²(r²−r₀²)&nbsp;≈&nbsp;16&nbsp;kPa at 1000&nbsp;rpm, enough to deliver 2.3× more water than the valve will ever ask for. Self-limiting by physics: it cannot over-pressurize.</p>
+          <span class="f">hydrostatics in physics/hydro.py · gate 11: delivery margin 2.3× · gate 12: net jacket pressure +9.5 kPa</span>
+        </div>
+      </div>
+      <div>
+        <figure class="plate rv" style="margin:0">
+          <div class="figrow"><span><b>FIG. 2</b> — Fluidization water path</span><span>true half-section</span></div>
+          <div class="im"><img src="img/water-path.png" width="1200" height="1357" alt="Annotated half-section: slurry feed path down the funnel, water picked up by a spinning trough, pumped up a double-wall jacket to a plenum, and jetted inward through 60 holes into the groove beds." loading="lazy"></div>
+          <figcaption class="figcap">Water enters through a stationary dip tube (1–2), rides the spinning column up the double-wall jacket (3–4), fills the plenum behind the grooves (5), and jets inward through 60&nbsp;×&nbsp;Ø1.2&nbsp;mm holes (6) — gently boiling the bed so gold locks in and quartz washes out.</figcaption>
+        </figure>
+        <figure class="plate rv" style="margin:22px 0 0">
+          <div class="figrow"><span><b>FIG. 3</b> — Bowl interior</span><span>groove jet rings</span></div>
+          <div class="im"><img src="img/bowl-3d.png" width="900" height="1038" alt="Cutaway render of the bowl interior showing two retention grooves ringed by fluidization jet holes, with the water jacket behind them." loading="lazy"></div>
+          <figcaption class="figcap">The two retention grooves and their jet rings, cut from the parametric CAD. Blue: the water jacket and jets. Everything prints support-free in PETG.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHEET 03 · PHYSICS ================= -->
+<section id="physics">
+  <div class="wrap">
+    <div class="sheet-rule"><span class="sheet-tab">Sheet <b>03</b> · The physics</span></div>
+    <h2 class="sec">Every number on this page is generated by code</h2>
+    <p class="lede prose">One parameter file — <span class="mono">physics/params.json</span> — is the single source of truth. From it, <span class="mono">run_all.py</span> derives the film, the fluidized bed, the stresses, the rotor dynamics, even the firmware’s flow tables, and writes the CAD’s parameter file. Nothing is hand-copied. <b>Widen the bowl or raise the rpm, and the gates tell you exactly what broke.</b></p>
+
+    <div class="instrument rv" id="separation">
+      <div class="inst-head">
+        <span class="inst-title">Instrument 01 — The separation window</span>
+        <span class="inst-sub">live model · groove root · 64 G · report §2a</span>
+      </div>
+      <p style="margin:4px 0 14px;font-size:15.5px;color:var(--ink-soft);max-width:74ch">The grooves keep a grain only if its settling velocity — at 64&nbsp;G, in the bed — beats the upward wash of fluidization water. <strong>Drag the valve.</strong> Watch what the bed holds.</p>
+      <div class="chartbox">
+        <svg id="sepChart" viewBox="0 0 720 440" role="img" aria-labelledby="sepChartTitle"><title id="sepChartTitle">Terminal settling velocity versus particle size for gold and quartz at 64 G, with the fluidization upwash line. Gold stays retained down to far smaller sizes than quartz at every valve setting.</title></svg>
+        <div class="tip" id="sepTip" aria-hidden="true"></div>
+      </div>
+      <div class="valve">
+        <div>
+          <label for="valveQ">Fluidization valve — clean water into the bed</label>
+          <input type="range" id="valveQ" min="0.8" max="5.0" step="0.1" value="2.0"
+                 aria-describedby="sepInsight" aria-valuetext="2.0 litres per minute">
+          <div class="vticks" aria-hidden="true"><span>0.8 L/min</span><span class="nom">2.0 · NOMINAL</span><span>5.0 L/min</span></div>
+        </div>
+        <div class="ro ro-au"><label>Finest gold the bed holds</label><div class="rv num" id="roAu">8.0<small> µm</small></div></div>
+        <div class="ro ro-qz"><label>Quartz washed out below</label><div class="rv num" id="roQz">26.3<small> µm</small></div></div>
+      </div>
+      <p class="insight" id="sepInsight" aria-live="polite"></p>
+      <p class="inst-foot">Terminal velocity at the groove root (smallest flow area — the honest location), Schiller-Naumann drag at 64&nbsp;G; upwash = interstitial velocity of the valve flow. Gold ρ&nbsp;19.3, quartz ρ&nbsp;2.65 g/cm³. First-order elutriation bound — it flatters reality, so believe the 37&nbsp;µm commercial class and treat finer sizes as upside until measured wet. Source: <span class="mono">physics/fluidization.py</span>, gates 15–16.</p>
+      <details class="dtable">
+        <summary>Data table (from the physics report)</summary>
+        <div class="scroll-x">
+        <table class="bom" style="margin-top:10px">
+          <thead><tr><th>size</th><th class="r">u_t gold</th><th class="r">u_t quartz</th><th>held at 2.0 L/min?</th></tr></thead>
+          <tbody>
+            <tr><td>5 µm</td><td class="r">14.0 mm/s</td><td class="r">1.4 mm/s</td><td>neither — both wash out</td></tr>
+            <tr><td>8 µm</td><td class="r">34.5 mm/s</td><td class="r">3.6 mm/s</td><td>gold at the threshold</td></tr>
+            <tr><td>10 µm</td><td class="r">52.3 mm/s</td><td class="r">5.6 mm/s</td><td>gold yes · quartz no</td></tr>
+            <tr><td>20 µm</td><td class="r">170.1 mm/s</td><td class="r">21.2 mm/s</td><td>gold yes · quartz no</td></tr>
+            <tr><td>37 µm</td><td class="r">400.9 mm/s</td><td class="r">62.0 mm/s</td><td>both held — margin 34×</td></tr>
+            <tr><td>75 µm</td><td class="r">879.2 mm/s</td><td class="r">172.3 mm/s</td><td>both held</td></tr>
+            <tr><td>150 µm</td><td class="r">1676.9 mm/s</td><td class="r">378.6 mm/s</td><td>both held</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </details>
+    </div>
+
+    <div class="numsrow">
+      <div class="ncard rv"><div class="nv num">172–247<small> µm</small></div><div class="nk">film thickness on the cone</div></div>
+      <div class="ncard rv"><div class="nv num">Re 1243</div><div class="nk">film Reynolds — laminar, model valid</div></div>
+      <div class="ncard rv"><div class="nv num">2.5<small> µm</small></div><div class="nk">d50 capture size, gold (film model)</div></div>
+      <div class="ncard rv"><div class="nv num">34×</div><div class="nk">37 µm gold retention margin in the bed</div></div>
+    </div>
+
+    <div class="twocol" style="margin-top:44px">
+      <figure class="plate rv" style="margin:0">
+        <div class="figrow"><span><b>FIG. 4</b> — CFD verification</span><span>OpenFOAM v2606 · interFoam</span></div>
+        <div class="im"><img src="img/cfd.png" width="1200" height="720" alt="Three CFD contour plots: the thin water film on the migration cone, the retention-zone water fraction, and meridional velocity showing recirculating vortices in both grooves." loading="lazy"></div>
+        <figcaption class="figcap">Free-surface CFD of the real geometry: the ~200&nbsp;µm film hugging the cone (left), the retention zone holding its pool (center), and meridional velocity showing the groove vortices exactly where the fluidization theory wants them (right).</figcaption>
+      </figure>
+      <div class="prose">
+        <p class="lede" style="margin-top:6px">The analytic models are cross-examined three ways:</p>
+        <p><strong>An independent CAS engine</strong> re-derives ten load-bearing quantities — film thickness, settling velocities, stresses, frequencies — on a separate implementation. All ten agree with the Python engine within 1%.</p>
+        <p><strong>OpenFOAM CFD cases</strong> of the film cone and retention zone check what the 1-D models can’t see: the film stays attached and thin, the grooves hold their pools and develop the recirculation the CFD-DEM literature describes.</p>
+        <p><strong>The mesh itself is measured.</strong> A ray-cast gate walks 3,480 rays through the rendered STL to prove no pressurized wall is thinner than 2&nbsp;mm; groove volume is integrated off the mesh and must match the physics model within 5%.</p>
+        <div class="cites">
+          <b>SELECTED SOURCES (21 IN THE LITERATURE REVIEW)</b><br>
+          Kroll-Rabotin, Bourgeois &amp; Climent — <i>Minerals Engineering</i> 23 (2010) · flowing-film capture<br>
+          Fatahi &amp; Farzanegan — <i>Minerals Engineering</i> 126 (2018) · CFD-DEM of fluidized retention<br>
+          Wen &amp; Yu (1966) · minimum fluidization &nbsp;·&nbsp; Richardson &amp; Zaki (1954) · hindered settling<br>
+          Tanikella et&nbsp;al. (2017), <i>Polymers</i> 14:2446 (2022) · printed-PETG allowables
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHEET 04 · VERIFICATION ================= -->
+<section id="verification">
+  <div class="wrap">
+    <div class="sheet-rule"><span class="sheet-tab">Sheet <b>04</b> · Verification</span></div>
+    <h2 class="sec">266 automated checks. 49 flaws found — and published.</h2>
+    <p class="lede prose">Most build plans show you their renders. This dossier also shows you its mistakes: every flaw found in design review, adversarial audit, or by the suites themselves is logged with its root cause and the <b>permanent gate</b> it left behind. The machine ships with its own failure history — that’s what makes the passing checks mean something.</p>
+
+    <div class="gates">
+      <div class="gate rv"><div class="gv num">61<em>✓</em></div><div class="gk">physics gates</div><div class="gd">Film in the literature band, bed dilation at the groove root, retention cut across the whole valve range, critical speeds, 2× overspeed stress, spillway capacity.</div></div>
+      <div class="gate rv"><div class="gv num">172<em>✓</em></div><div class="gk">mesh &amp; printability checks</div><div class="gd">Every STL watertight and one connected body; ray-cast wall-thickness and O-ring-gland gates; overhang budgets; CAD-vs-model concentrate capacity within 5%.</div></div>
+      <div class="gate rv"><div class="gv num">33<em>✓</em></div><div class="gk">assembly-integration checks</div><div class="gd">Pairwise boolean interference on all 23 placed parts, rotor swept-envelope clearance, hardware corridors, bayonet-lock retention proofs.</div></div>
+    </div>
+    <div class="provline rv">
+      <span>runs on every push (CI)</span>
+      <span>weekly STL-vs-CAD freshness audit</span>
+      <span>10/10 CAS cross-checks within 1%</span>
+      <span>stress-audited at 2× overspeed</span>
+    </div>
+
+    <div class="ledger rv">
+      <div class="ledger-head">
+        <h3>From the flaw ledger</h3>
+        <span class="mono">5 of 49 · full log in verification/</span>
+      </div>
+      <div class="scroll-x">
+      <table>
+        <thead><tr><th style="width:9%">No.</th><th style="width:20%">Found by</th><th>What was wrong</th><th style="width:30%">What it left behind</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="fno">#15</td><td class="fsrc">design review</td>
+            <td>A solid disc <b>completely blocked the tower bore</b> between the bearings — the shaft could never have been assembled. Two suites missed it because hardware volumes weren’t in the boolean set.</td>
+            <td class="lesson">Every volume purchased hardware occupies is now an explicit corridor solid in the interference suite.</td>
+          </tr>
+          <tr>
+            <td class="fno">#31</td><td class="fsrc">user question</td>
+            <td>“Will the impeller cap stay connected?” It would not: its bayonet had <b>zero twist travel</b> — held by gravity, it would drop out whenever the bowl was inverted for cleanout.</td>
+            <td class="lesson">Boolean lock-retention and removability proofs now gate every bayonet in the machine.</td>
+          </tr>
+          <tr>
+            <td class="fno">#34</td><td class="fsrc">placement audit</td>
+            <td>Placing all 23 printed parts in one model exposed four defects at once — including that the tailings drain had <b>pointed at the motor since day one</b>.</td>
+            <td class="lesson">All parts live in the assembly model; every tub opening is audited as a set, ≥32° away from the electricals.</td>
+          </tr>
+          <tr>
+            <td class="fno">#47</td><td class="fsrc">adversarial review</td>
+            <td>A wall-drag coefficient was <b>6× too small</b>, so the “texture anchors fine gold on the cone” claim was withdrawn. The 10:1 gold-to-quartz selectivity ratio survived — the coefficient cancels out of it exactly.</td>
+            <td class="lesson">Coefficients carry named constants with derivations; claims that fail are withdrawn in writing, not quietly.</td>
+          </tr>
+          <tr>
+            <td class="fno">#49</td><td class="fsrc">external review</td>
+            <td>A CAD-only tip flare left <b>0.43&nbsp;mm of real clearance</b> where two independent checks certified ≥1.2 — both were measuring fictions: one checked the parameter file, the other under-sampled the mesh.</td>
+            <td class="lesson">Clearance is now measured on every vertex of both meshes, for all 14 running pairs. Post-fix: 1.36 mm, on real numbers.</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="ledger-foot">The suites exist because reviews kept finding things like these. The log is the résumé.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHEET 05 · BUILD ================= -->
+<section id="build">
+  <div class="wrap">
+    <div class="sheet-rule"><span class="sheet-tab">Sheet <b>05</b> · The build</span></div>
+    <h2 class="sec">A printer, a weekend, and $200</h2>
+    <div class="twocol">
+      <div>
+        <p class="lede">If your printer has a <b>220×220&nbsp;mm bed</b> and you can follow a torque spec, you can build this. Twenty-three parts print support-free in PETG from ready-to-slice STLs, in the orientation the strength calculations assume.</p>
+        <div class="scroll-x rv">
+        <table class="bom">
+          <thead><tr><th>Hardware group</th><th>What’s in it</th><th class="r">≈ USD</th></tr></thead>
+          <tbody>
+            <tr><td>Filament</td><td>2.5 kg PETG (incl. the mandatory spare bowl)</td><td class="r">50</td></tr>
+            <tr><td>Drivetrain</td><td>775 motor · PWM controller · 12 V supply</td><td class="r">40</td></tr>
+            <tr><td>Rotating stack</td><td>M8×150 bolt shaft · two 608 skateboard bearings · GT2 belt</td><td class="r">10</td></tr>
+            <tr><td>Water &amp; feed</td><td>two 12 V pumps (clean + slurry) · hose · valve · strainer</td><td class="r">40</td></tr>
+            <tr><td>Instruments</td><td>inline hall flow sensor · bowl-rpm tachometer</td><td class="r">28</td></tr>
+            <tr><td>Fasteners &amp; seals</td><td>M3/M4 hardware · heat-set inserts · O-rings · retaining compound</td><td class="r">22</td></tr>
+            <tr><td>Site kit</td><td>buckets · scale &amp; jug for commissioning</td><td class="r">10</td></tr>
+            <tr class="total"><td>Total</td><td>full BOM with part specs in docs/BOM.csv</td><td class="r">~$200</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p style="margin-top:18px;font-size:15px;color:var(--ink-soft)">Runs <strong>4&nbsp;L/min of slurry at 10% solids</strong>, screened to −0.85&nbsp;mm — about 5&nbsp;kg of sand per cycle on typical 1%-heavies ground, harvested as ~18&nbsp;mL of concentrate.</p>
+      </div>
+      <figure class="plate rv" style="margin:0">
+        <div class="figrow"><span><b>FIG. 5</b> — The machine, assembled</span><span>23 printed parts + BOM</span></div>
+        <div class="im"><img src="img/assembly.png" width="900" height="1050" alt="Full CAD render of the assembled machine: feed funnel on the lid, tub on a printed base plate with motor cradle and belt drive." loading="lazy"></div>
+        <figcaption class="figcap">Feed funnel, lid with inspection windows, tub with spillway and drain, motor cradle with jack-screw belt tensioner — all printed, on one base plate.</figcaption>
+      </figure>
+    </div>
+    <div class="buildsteps">
+      <div class="bstep rv"><h4>Print</h4><p>23 parts, ~70 h, PETG, support-free. Per-part settings and the fit-critical bores are documented — including which two tubes to print in the same batch.</p></div>
+      <div class="bstep rv"><h4>Order</h4><p>One BOM, ~$200, nothing exotic: skateboard bearings, a 775 motor, bilge pumps, a GT2 belt. The costliest line is the filament.</p></div>
+      <div class="bstep rv"><h4>Assemble</h4><p>Bolt-shaft rotor with a dog-clutch drive, bayonet lid, screw-in tower hub. The guide includes the shaft fit-up procedure and every torque that matters.</p></div>
+      <div class="bstep rv"><h4>Commission</h4><p>Jug-calibrate the flow valve, verify the tachometer, then run the startup sequence: speed first, water second, feed last — never any other order.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHEET 06 · CONTROL ================= -->
+<section id="control">
+  <div class="wrap">
+    <div class="sheet-rule"><span class="sheet-tab">Sheet <b>06</b> · Digital control</span></div>
+    <h2 class="sec">A controller that refuses to lose your gold</h2>
+    <div class="ctl">
+      <div>
+        <div class="cyd rv">
+          <div class="cyd-screen" role="img" aria-label="Mock of the touchscreen controller run screen showing flow, bowl rpm, feed duty, and interlock status">
+            <div class="cyd-status"><span class="run">● RUN</span><span>PROFILE: 300 µm QUARTZ</span><span>STAGE D</span></div>
+            <div class="cyd-ro"><span class="k">Fluidization flow</span><span class="v num">2.00<small> L/min · in&nbsp;window&nbsp;✓</small></span></div>
+            <div class="cyd-ro"><span class="k">Bowl speed</span><span class="v num">1000<small> rpm · set&nbsp;1000</small></span></div>
+            <div class="cyd-ro"><span class="k">Feed pump</span><span class="v num">41<small> % · slaved</small></span></div>
+            <div class="cyd-foot"><span class="ok">water gate 20 s</span><span class="ok">rpm ±10%</span><span>cycle 06:12 / 10:00</span><span>est. bed 31 / 48 g</span></div>
+          </div>
+          <div class="cyd-cap">ESP32-2432S028R “CYD” touchscreen · ~$20 · firmware in the repo</div>
+        </div>
+      </div>
+      <div>
+        <p class="lede">The two settings that decide recovery — <b>water flow and cycle length</b> — are exactly the ones a tired operator gets wrong. Phase-2 puts them under closed loop on a $20 ESP32 touchscreen, with the operating rules compiled in as interlocks:</p>
+        <ul class="locks">
+          <li><b>Water before feed, enforced.</b> Feed cannot arm until flow has held its window for 20 continuous seconds; a mid-run dropout kills feed the same tick. (Feeding with the jacket empty is the #1 operator error — it back-drives slurry into the clean-water circuit.)</li>
+          <li><b>Feed slaved to the machine.</b> Slurry runs only while rpm and water are both in-band; either drops and the feed duty is zero before the next sensor sample.</li>
+          <li><b>The physics writes the profiles.</b> Per-feed flow windows and rpm come from <span class="mono">run_all.py</span> — the same code that gates the design. CI fails if the committed tables go stale.</li>
+          <li><b>Fail to zero.</b> Watchdog reset drives every output LOW before anything else boots; tach-loss and overspeed latch a kill. The e-stop is the supply switch, and the UI says so.</li>
+          <li><b>The drive is the sensor.</b> A load observer on the bowl motor flags an empty feed bucket or a clogged hose — no sensor ever touches the slurry.</li>
+        </ul>
+        <div class="stagerow">
+          <span class="stage"><b>A</b> flow display</span>
+          <span class="stage"><b>B</b> closed-loop water</span>
+          <span class="stage"><b>C</b> rpm hold + interlocks</span>
+          <span class="stage"><b>D</b> regulated feed</span>
+          <span class="stage"><b>D+</b> peristaltic closed loop</span>
+        </div>
+        <span class="hchip">STATUS: written to spec · compile-verified · adversarially reviewed, 9 findings fixed · NOT yet bench-verified — a mandatory bench checklist gates the first powered run</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHEET 07 · LIMITS ================= -->
+<section id="limits">
+  <div class="wrap">
+    <div class="sheet-rule"><span class="sheet-tab">Sheet <b>07</b> · Honest limits</span></div>
+    <h2 class="sec">What this machine is not</h2>
+    <p class="lede prose">An engineering document that only lists strengths is an advertisement. These are the limits, quantified — read them before you decide.</p>
+    <div class="limits">
+      <div class="limit rv">
+        <h3>A cleaner, not a dredge</h3>
+        <p>The grooves hold a fixed 18&nbsp;mL / ~48&nbsp;g. Once they pack, every later grain of gold rides over the lip — and nothing announces it. Your feed’s black-sand content sets the cycle, so measure it (a ten-minute pan test in the guide):</p>
+        <div class="cap scroll-x">
+          <table class="captable">
+            <thead><tr><th>heavies in feed</th><th>0.1%</th><th>0.5%</th><th>1%</th><th>2%</th><th>5%</th></tr></thead>
+            <tbody><tr><td>grooves pack in</td><td>112 min</td><td>22 min</td><td>11 min</td><td>6 min</td><td>2 min</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="limit rv">
+        <h3>37 <span class="u">µm</span> is the promise. 8 <span class="u">µm</span> is the model.</h3>
+        <p>The 37&nbsp;µm fine-gold claim matches the commercial class of this architecture and its 34× retention margin. The ~8&nbsp;µm floor is a first-order elutriation bound that flatters reality — it assumes the grain reached the bed and ignores hindered settling inside it. <strong>Believe 37. Treat finer as upside until it’s measured wet.</strong></p>
+      </div>
+      <div class="limit rv">
+        <h3>Validated on paper — wet trials are next</h3>
+        <p>266 automated checks, CAS cross-checks, and CFD are mathematical and geometric validation. No weighed wet recovery curve exists yet; commissioning with a lead-shot synthetic feed is the scoped next milestone. Printed tolerances also vary by machine — fit-critical bores carry adjustment guidance, and the tub gets leak-tested before the first run.</p>
+      </div>
+      <div class="limit rv">
+        <h3>Respect the knob</h3>
+        <p>On the 24&nbsp;V supply the drivetrain can free-run <em>past its own overspeed audit and onto the rotor’s first critical speed</em> (~4380&nbsp;rpm). Until the pulley re-ratio lands, the 1500&nbsp;rpm limit is enforced by the tachometer, a marked knob, and you. The safety page gives this a full section — with the real numbers, twice.</p>
+      </div>
+    </div>
+    <div class="safety rv">
+      <h3>Before the first spin: <span>read docs/safety.md — twice</span></h3>
+      <p>Containment on, always: never run without the tub and lid. Never past 1500&nbsp;rpm bowl. Step a new bowl up 500&nbsp;→&nbsp;1000&nbsp;→&nbsp;1500 and listen. Inspect for layer cracks every session; print a spare bowl; retire a dropped one.</p>
+      <p>Screen your feed wet or wear a P100 — <strong>respirable silica dust is the most real health hazard in this hobby.</strong> Electrics on a GFCI: everything here is wet.</p>
+      <p>And the reason this machine exists: <strong>it recovers fine gold so you never touch mercury.</strong> Don’t amalgamate.</p>
+    </div>
+    <p class="legal">Placer mining, water use, and discharge are regulated nearly everywhere. Get permission for the ground you dig, settle your tailings water, and never discharge muddy water to a stream.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FINALE ================= -->
+<footer class="finale">
+  <div class="finale-inner">
+    <div class="wrap">
+      <h2>The dossier <span class="gold">is the product</span></h2>
+      <p class="lede" style="max-width:64ch">Plans, physics, proofs, firmware — one repository. Re-run the entire verification chain with five commands. Change anything you like; the gates will tell you what broke. That’s the deal this project makes with you: <b>nothing asserted, everything auditable.</b></p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="https://github.com/sbmarketinginc/falcon-concentrator">Open the repository&nbsp;↗</a>
+        <a class="btn btn-line" href="https://github.com/sbmarketinginc/falcon-concentrator#build-quick-start">Build quick-start</a>
+      </div>
+      <pre class="repro"><span class="c"># reproduce every number and check</span>
+python3 -m venv venv &amp;&amp; venv/bin/pip install numpy scipy trimesh manifold3d rtree
+cd physics      &amp;&amp; ../venv/bin/python run_all.py       <span class="c"># 61 physics gates</span>
+cd ../cad       &amp;&amp; ./render_all.sh                     <span class="c"># STLs (OpenSCAD)</span>
+cd ../verification &amp;&amp; ../venv/bin/python verify_meshes.py assembly_check.py stl_freshness.py</pre>
+      <div class="doclist mono">
+        <a href="https://github.com/sbmarketinginc/falcon-concentrator/blob/main/physics/physics_report.md">physics_report.md</a>
+        <a href="https://github.com/sbmarketinginc/falcon-concentrator/blob/main/verification/verification_log.md">verification_log.md — the 49 flaws</a>
+        <a href="https://github.com/sbmarketinginc/falcon-concentrator/blob/main/docs/operating_guide.md">operating_guide.md</a>
+        <a href="https://github.com/sbmarketinginc/falcon-concentrator/blob/main/docs/safety.md">safety.md</a>
+        <a href="https://github.com/sbmarketinginc/falcon-concentrator/blob/main/research/literature_review.md">literature_review.md</a>
+      </div>
+    </div>
+  </div>
+  <div class="smallprint">
+    <div class="wrap">
+      <span>FALCONDIY-140 · an independent open-hardware research project, designed 2026. “Falcon” names the machine architecture (Falcon-type semi-batch concentrator); this project is not affiliated with or endorsed by Sepro Mineral Systems or iCON Gold Recovery.</span>
+      <span>All figures are unretouched OpenSCAD renders and OpenFOAM/matplotlib output from the repository’s parametric sources. Specifications are model-derived; wet performance not yet measured. Build and operate at your own risk — read the safety documentation first.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---------- separation-window instrument ---------- */
+(function(){
+  const AU=[[5,14.0],[8,34.5],[10,52.3],[15,106.8],[20,170.1],[25,237.2],[37,400.9],[53,610.8],[75,879.2],[106,1226.4],[150,1676.9]];
+  const QZ=[[5,1.43],[8,3.62],[10,5.61],[15,12.31],[20,21.16],[25,31.75],[37,61.99],[53,107.59],[75,172.33],[106,260.91],[150,378.55]];
+  const V_NOM=34.7, Q_NOM=2.0;           // interstitial upwash at groove root, nominal
+  const W=720,H=440,L=62,R=20,T=26,B=44; // frame
+  const X0=4.2,X1=170,Y0=1,Y1=2400;      // domains (log)
+  const svg=document.getElementById('sepChart');
+  const NS='http://www.w3.org/2000/svg';
+  const lg=Math.log;
+  const x=d=>L+(lg(d)-lg(X0))/(lg(X1)-lg(X0))*(W-L-R);
+  const y=v=>H-B-(lg(v)-lg(Y0))/(lg(Y1)-lg(Y0))*(H-T-B);
+  function el(n,at,parent){const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);(parent||svg).appendChild(e);return e}
+  function txt(s,at,parent){const e=el('text',at,parent);e.textContent=s;return e}
+  // interp helpers in log-log space
+  function interpV(tab,d){ // u_t at size d
+    if(d<=tab[0][0]){const[a,b]=[tab[0],tab[1]];const m=lg(b[1]/a[1])/lg(b[0]/a[0]);return a[1]*Math.exp(m*lg(d/a[0]))}
+    for(let i=0;i<tab.length-1;i++){const[a,b]=[tab[i],tab[i+1]];if(d<=b[0]){const t=lg(d/a[0])/lg(b[0]/a[0]);return a[1]*Math.exp(t*lg(b[1]/a[1]))}}
+    return tab[tab.length-1][1];
+  }
+  function cutSize(tab,v){ // size where u_t == v
+    if(v<=tab[0][1]){const[a,b]=[tab[0],tab[1]];const m=lg(b[1]/a[1])/lg(b[0]/a[0]);return a[0]*Math.exp(lg(v/a[1])/m)}
+    for(let i=0;i<tab.length-1;i++){const[a,b]=[tab[i],tab[i+1]];if(v<=b[1]){const t=lg(v/a[1])/lg(b[1]/a[1]);return a[0]*Math.exp(t*lg(b[0]/a[0]))}}
+    return tab[tab.length-1][0];
+  }
+  // static: grid + axes
+  [1,10,100,1000].forEach(v=>{
+    el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),class:'gridln'});
+    txt(v+'',{x:L-8,y:y(v)+4,'text-anchor':'end',class:'tick'});
+  });
+  [5,10,20,37,75,150].forEach(d=>{
+    el('line',{x1:x(d),x2:x(d),y1:T,y2:H-B,class:'gridln'});
+    txt(d+'',{x:x(d),y:H-B+16,'text-anchor':'middle',class:'tick'});
+  });
+  el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,class:'axis'});
+  el('line',{x1:L,x2:L,y1:T,y2:H-B,class:'axis'});
+  txt('PARTICLE SIZE, µm (log)',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle',class:'axlab'});
+  const ylab=txt('SETTLING VELOCITY, mm/s (LOG)',{x:14,y:(T+H-B)/2,class:'axlab','text-anchor':'middle'});
+  ylab.setAttribute('transform',`rotate(-90 14 ${(T+H-B)/2})`);
+  // dynamic layers (order: window shade under curves)
+  const winRect=el('rect',{class:'win',y:T,height:H-T-B});
+  const winLab=txt('THE WINDOW · GOLD ONLY',{class:'winlab','text-anchor':'middle',y:T+16});
+  const zoneL=txt('← both wash out',{class:'zonelab','text-anchor':'start',y:H-B-30});
+  const zoneR=txt('gold + black sand stay →',{class:'zonelab','text-anchor':'end',y:H-B-30});
+  // curves
+  const path=tab=>tab.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+  el('path',{d:path(QZ),class:'curve-qz'});
+  el('path',{d:path(AU),class:'curve-au'});
+  txt('GOLD · 19.3 g/cm³',{x:x(150)-4,y:y(1676.9)-12,'text-anchor':'end',class:'slab-au'});
+  txt('QUARTZ · 2.65 g/cm³',{x:x(150)-4,y:y(378.55)+30,'text-anchor':'end',class:'slab-qz'});
+  // wash line + cuts
+  const wash=el('line',{class:'wash',x1:L,x2:W-R});
+  const washLab=txt('',{class:'washlab','text-anchor':'end'});
+  const cutA=el('line',{class:'cut cut-au'}), cutQ=el('line',{class:'cut cut-qz'});
+  const dotA=el('circle',{r:5,class:'cutdot-au'}), dotQ=el('circle',{r:5,class:'cutdot-qz'});
+  const labA=txt('',{class:'cutlab-au','text-anchor':'middle'}), labQ=txt('',{class:'cutlab-qz','text-anchor':'middle'});
+  // hover
+  const xh=el('line',{class:'xh',y1:T,y2:H-B,opacity:0});
+  const hov=el('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:'transparent'});
+  const tip=document.getElementById('sepTip');
+  const roAu=document.getElementById('roAu'),roQz=document.getElementById('roQz');
+  const insight=document.getElementById('sepInsight');
+  const slider=document.getElementById('valveQ');
+  const fmt=v=>v.toFixed(1);
+  let CUR={q:Q_NOM,v:V_NOM,gc:8,qc:26.3};
+  function update(){
+    const q=parseFloat(slider.value);
+    const v=V_NOM*q/Q_NOM;
+    const gc=cutSize(AU,v), qc=cutSize(QZ,v);
+    CUR={q,v,gc,qc};
+    wash.setAttribute('y1',y(v));wash.setAttribute('y2',y(v));
+    washLab.setAttribute('x',W-R-4);washLab.setAttribute('y',y(v)-7);
+    washLab.textContent=`UPWASH ${v.toFixed(1)} mm/s @ ${fmt(q)} L/min`;
+    const xg=x(gc),xq=x(qc);
+    winRect.setAttribute('x',xg);winRect.setAttribute('width',Math.max(0,xq-xg));
+    winLab.setAttribute('x',(xg+xq)/2);
+    winLab.style.display=(xq-xg)>120?'':'none';
+    zoneL.setAttribute('x',L+8);zoneL.style.display=(xg-L)>165?'':'none';
+    zoneR.setAttribute('x',W-R-8);
+    cutA.setAttribute('x1',xg);cutA.setAttribute('x2',xg);cutA.setAttribute('y1',y(v));cutA.setAttribute('y2',H-B);
+    cutQ.setAttribute('x1',xq);cutQ.setAttribute('x2',xq);cutQ.setAttribute('y1',y(v));cutQ.setAttribute('y2',H-B);
+    dotA.setAttribute('cx',xg);dotA.setAttribute('cy',y(v));
+    dotQ.setAttribute('cx',xq);dotQ.setAttribute('cy',y(v));
+    labA.setAttribute('x',Math.max(xg,L+24));labA.setAttribute('y',H-B-10);labA.textContent=gc.toFixed(1)+' µm';
+    labQ.setAttribute('x',Math.min(Math.max(xq,L+24),W-R-30));labQ.setAttribute('y',H-B-10);labQ.textContent=qc.toFixed(1)+' µm';
+    roAu.innerHTML=gc.toFixed(1)+'<small> µm</small>';
+    roQz.innerHTML=qc.toFixed(1)+'<small> µm</small>';
+    slider.setAttribute('aria-valuetext',fmt(q)+' litres per minute');
+    insight.textContent =
+      q<1.4?`Gentle wash (${fmt(q)} L/min): the bed holds gold down to ${gc.toFixed(1)} µm — but quartz below ${qc.toFixed(1)} µm stays too, so the concentrate runs dirtier. The setting for fine, quartz-rich feeds.`
+      :q<=3.0?`The design band (${fmt(q)} L/min): quartz finer than ${qc.toFixed(1)} µm elutriates out while gold rides down to ${gc.toFixed(1)} µm. The 10:1 settling gap between the curves is doing all the work.`
+      :`Hard wash (${fmt(q)} L/min): cleanest concentrate — but gold below ${gc.toFixed(1)} µm now leaves with the tailings. Only right for coarse or black-sand-heavy beds.`;
+  }
+  slider.addEventListener('input',update);
+  update();
+  // hover behavior
+  function showTip(clientX){
+    const r=svg.getBoundingClientRect();
+    const px=(clientX-r.left)*(W/r.width);
+    if(px<L||px>W-R){hideTip();return}
+    const d=Math.exp(lg(X0)+(px-L)/(W-L-R)*(lg(X1)-lg(X0)));
+    const ua=interpV(AU,d),uq=interpV(QZ,d);
+    xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('opacity',1);
+    tip.style.opacity=1;
+    tip.style.left=(px/W*100)+'%';
+    tip.style.top=(T/H*100)+'%';
+    tip.innerHTML=`<b>${d.toFixed(0)} µm</b> grain<br><span class="au">gold ${ua.toFixed(0)} mm/s — ${ua>CUR.v?'stays':'washes out'}</span><br><span class="qz">quartz ${uq.toFixed(1)} mm/s — ${uq>CUR.v?'stays':'washes out'}</span>`;
+  }
+  function hideTip(){xh.setAttribute('opacity',0);tip.style.opacity=0}
+  hov.addEventListener('mousemove',e=>showTip(e.clientX));
+  hov.addEventListener('mouseleave',hideTip);
+  hov.addEventListener('touchstart',e=>{showTip(e.touches[0].clientX)},{passive:true});
+  hov.addEventListener('touchmove',e=>{showTip(e.touches[0].clientX)},{passive:true});
+  hov.addEventListener('touchend',hideTip);
+})();
+
+/* ---------- scroll reveals ---------- */
+(function(){
+  const els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    els.forEach(e=>e.classList.add('in'));return;
+  }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  els.forEach(e=>io.observe(e));
+})();
+</script>
+</body>
+</html>
